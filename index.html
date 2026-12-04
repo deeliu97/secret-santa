@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="A private, number-only Secret Santa draw for 33 participants.">
+    <title>Secret Santa Draw</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #263b32;
+            --green: #315d49;
+            --red: #a94442;
+            --paper: #f4f6f2;
+            --line: #cbd4ce;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem 1rem;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
+        }
+        .santa-draw {
+            width: min(100%, 620px);
+            margin: 8vh auto 0;
+        }
+        .santa-draw h1 {
+            margin: 0 0 0.5rem;
+            font-size: clamp(2rem, 8vw, 3rem);
+        }
+        .santa-draw-intro {
+            margin: 0 0 1.5rem;
+            line-height: 1.55;
+        }
+        .santa-draw-panel {
+            padding: clamp(1.1rem, 5vw, 2rem);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: #fff;
+            box-shadow: 0 12px 32px rgba(38, 59, 50, 0.07);
+        }
+        .santa-draw label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .santa-draw input,
+        .santa-draw button {
+            min-height: 46px;
+            font: 600 1rem "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
+        }
+        .santa-draw input {
+            width: 100%;
+            max-width: 340px;
+            margin: 0 0 0.75rem;
+            padding: 0.5rem 0.65rem;
+            border: 1px solid #87958d;
+            border-radius: 4px;
+            background: #fff;
+            color: var(--ink);
+        }
+        .santa-draw button {
+            padding: 0.55rem 1rem;
+            border: 0;
+            border-radius: 4px;
+            background: var(--green);
+            color: #fff;
+            cursor: pointer;
+        }
+        .santa-draw button:hover:not(:disabled) {
+            background: #244735;
+        }
+        .santa-draw button:focus-visible,
+        .santa-draw input:focus-visible {
+            outline: 3px solid #bf6d55;
+            outline-offset: 3px;
+        }
+        .santa-draw button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+        .santa-draw-status {
+            margin: 1.25rem 0 0;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+        .santa-draw-result {
+            min-height: 2rem;
+            margin: 1.25rem 0 0;
+            color: var(--red);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .santa-draw-note {
+            margin: 1rem 0 0;
+            color: #53645b;
+            font-family: inherit;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        @media (max-width: 520px) {
+            .santa-draw {
+                margin-top: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="santa-draw">
+        <h1>Secret Santa</h1>
+        <p class="santa-draw-intro">A number-only draw for 33 participants. No names are needed.</p>
+
+        <section class="santa-draw-panel" aria-label="Secret Santa draw">
+            <form id="santa-form">
+                <label for="santa-participant">Your participant number</label>
+                <input id="santa-participant" name="participant" type="number" inputmode="numeric" min="1" max="33" step="1" placeholder="1-33" required>
+                <button id="santa-draw-button" type="submit">Show my recipient</button>
+            </form>
+            <p id="santa-status" class="santa-draw-status" aria-live="polite">Enter your participant number.</p>
+            <p id="santa-result" class="santa-draw-result" aria-live="assertive"></p>
+            <p class="santa-draw-note">Look up the recipient number shown here in the class sheet on Absalon. Assignments are fixed for this draw; the page does not contain names.</p>
+        </section>
+    </main>
+    <script>
+        (() => {
+            const drawApiUrl = "PASTE_DEPLOYED_WEB_APP_URL_HERE";
+            const form = document.getElementById("santa-form");
+            const participantInput = document.getElementById("santa-participant");
+            const drawButton = document.getElementById("santa-draw-button");
+            const status = document.getElementById("santa-status");
+            const result = document.getElementById("santa-result");
+
+            const apiConfigured = drawApiUrl.startsWith("https://script.google.com/macros/s/")
+                && drawApiUrl.endsWith("/exec");
+            if (!apiConfigured) {
+                drawButton.disabled = true;
+                status.textContent = "The shared draw service has not been connected yet.";
+            }
+
+            window.secretSantaResponse = response => {
+                drawButton.disabled = false;
+                if (!response.ok) {
+                    status.textContent = response.message;
+                    return;
+                }
+
+                status.textContent = "Your draw is complete. Look up this number in the Absalon class sheet.";
+                result.textContent = `Your recipient is number ${response.recipient}.`;
+            };
+
+            form.addEventListener("submit", event => {
+                event.preventDefault();
+                if (!apiConfigured || drawButton.disabled) return;
+
+                result.textContent = "";
+                status.textContent = "Drawing your recipient...";
+                drawButton.disabled = true;
+
+                const script = document.createElement("script");
+                const query = new URLSearchParams({
+                    participant: participantInput.value,
+                    nonce: String(Date.now())
+                });
+                script.src = `${drawApiUrl}?${query}`;
+                script.onerror = () => {
+                    drawButton.disabled = false;
+                    status.textContent = "Could not reach the draw service. Check your connection and try again.";
+                    script.remove();
+                };
+                document.body.append(script);
+            });
+        })();
+    </script>
+</body>
+</html>
