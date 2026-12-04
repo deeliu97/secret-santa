@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="description" content="A private, number-only Secret Santa draw for 33 participants.">
+    <meta name="description" content="🎄 Secret Santa draw for Comm Theory Fall 2026">
     <title>Secret Santa Draw</title>
     <style>
         :root {
@@ -116,7 +116,7 @@
 <body>
     <main class="santa-draw">
         <h1>Secret Santa</h1>
-        <p class="santa-draw-intro">A number-only draw for 33 participants. No names are needed.</p>
+        <p class="santa-draw-intro">🎄 Secret Santa draw for Comm Theory Fall 2026. </p>
 
         <section class="santa-draw-panel" aria-label="Secret Santa draw">
             <form id="santa-form">
@@ -126,12 +126,13 @@
             </form>
             <p id="santa-status" class="santa-draw-status" aria-live="polite">Enter your participant number.</p>
             <p id="santa-result" class="santa-draw-result" aria-live="assertive"></p>
-            <p class="santa-draw-note">Look up the recipient number shown here in the class sheet on Absalon. Assignments are fixed for this draw; the page does not contain names.</p>
+            <p class="santa-draw-note">Look up your participant number and the recipient number shown here in the class sheet on Absalon. Everyone who joins will be randomly matched with one person, who can be a classmate, Nicole or me. Please prepare one small gift for them.You don’t have to buy anything!! A homemade gift, a drawing, a playlist or a poem is greatly appreciated. If you do buy something, then please keepthe maximum in 75 DKK. Keep it secret until the party, and we will prepare some wrapping papers in class.
+</p>
         </section>
     </main>
     <script>
         (() => {
-            const drawApiUrl = "PASTE_DEPLOYED_WEB_APP_URL_HERE";
+            const drawApiUrl = "https://script.google.com/macros/s/AKfycbyDHsVwGDWiYhz0wOKA6b4vWhYLOzy0cUnSE9NieQEsuy9X48JFsTbd0hohILNvK1GENA/exec";
             const form = document.getElementById("santa-form");
             const participantInput = document.getElementById("santa-participant");
             const drawButton = document.getElementById("santa-draw-button");
